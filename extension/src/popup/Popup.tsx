@@ -1,3 +1,4 @@
+import { dashboardOrigin } from '../utils/endpoints';
 import { useState, useEffect } from 'react';
 import { 
   Settings, 
@@ -70,7 +71,7 @@ const Popup = () => {
   };
 
   const openDashboard = () => {
-    chrome.tabs.create({ url: 'http://localhost:3000/dashboard' });
+    chrome.tabs.create({ url: `${dashboardOrigin}/dashboard` });
   };
 
   if (loading) {

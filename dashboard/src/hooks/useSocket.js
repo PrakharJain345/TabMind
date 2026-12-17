@@ -3,7 +3,7 @@ import { io } from 'socket.io-client';
 import useAuthStore from '../store/authStore';
 import useTabStore from '../store/tabStore';
 
-const SOCKET_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+import { apiOrigin } from '../utils/api-url';
 
 const useSocket = () => {
   const token = useAuthStore((state) => state.token);
@@ -14,7 +14,7 @@ const useSocket = () => {
     if (!token) return;
 
     // Initialize socket connection
-    socketRef.current = io(SOCKET_URL, {
+    socketRef.current = io(apiOrigin, {
       auth: { token },
     });
 

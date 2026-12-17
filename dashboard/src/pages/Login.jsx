@@ -1,10 +1,11 @@
 import React from 'react';
+import { apiBaseUrl } from '../utils/api-url';
 import { motion } from 'framer-motion';
 import { Zap, CheckCircle, Clock, BarChart2, ArrowRight, Activity, TrendingUp, Command, Trash2, Github } from 'lucide-react';
 
 const Login = () => {
   const handleGoogleLogin = () => {
-    window.location.href = 'http://localhost:5000/api/auth/google';
+    window.location.href = `${apiBaseUrl}/auth/google`;
   };
 
   return (

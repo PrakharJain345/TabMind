@@ -2,7 +2,7 @@ const Groq = require('groq-sdk');
 const Tab = require('../models/Tab');
 const Digest = require('../models/Digest');
 
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+const groq = process.env.GROQ_API_KEY ? new Groq({ apiKey: process.env.GROQ_API_KEY }) : null;
 
 /**
  * Generate a weekly digest for a user.
@@ -52,20 +52,22 @@ async function generateDigest(userId) {
   // Groq: Generate personality type
   const topCategory = topCategories[0]?.name || 'general';
   let personalityType = 'Tab Explorer';
-  try {
-    const prompt = `A user opened ${totalOpened} tabs last week, fulfilled ${totalFulfilled}, abandoned ${totalAbandoned}. Top category: ${topCategory}. Peak distraction hour: ${peakHour ?? 'unknown'}:00. In 2-3 words, give them a funny but accurate tab personality type. Examples: Tab Hoarder, Focused Finisher, Research Rabbit, Midnight Doomscroller, Chronic Opener. Reply with ONLY the personality type.`;
+  if (groq) {
+    try {
+      const prompt = `A user opened ${totalOpened} tabs last week, fulfilled ${totalFulfilled}, abandoned ${totalAbandoned}. Top category: ${topCategory}. Peak distraction hour: ${peakHour ?? 'unknown'}:00. In 2-3 words, give them a funny but accurate tab personality type. Examples: Tab Hoarder, Focused Finisher, Research Rabbit, Midnight Doomscroller, Chronic Opener. Reply with ONLY the personality type.`;
 
-    const response = await groq.chat.completions.create({
-      model: 'llama3-8b-8192',
-      messages: [{ role: 'user', content: prompt }],
-      max_tokens: 15,
-      temperature: 0.7,
-    });
+      const response = await groq.chat.completions.create({
+        model: 'llama3-8b-8192',
+        messages: [{ role: 'user', content: prompt }],
+        max_tokens: 15,
+        temperature: 0.7,
+      });
 
-    const raw = response.choices[0]?.message?.content?.trim();
-    if (raw) personalityType = raw;
-  } catch (err) {
-    console.error('Groq personality generation failed:', err.message);
+      const raw = response.choices[0]?.message?.content?.trim();
+      if (raw) personalityType = raw;
+    } catch (err) {
+      console.error('Groq personality generation failed:', err.message);
+    }
   }
 
   // Monday of this week
