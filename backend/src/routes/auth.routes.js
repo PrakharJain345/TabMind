@@ -23,8 +23,12 @@ router.get(
   (req, res) => {
     const token = generateToken(req.user._id);
     // Redirect to dashboard with token in query string
-    const dashboardUrl = process.env.DASHBOARD_URL || 'http://localhost:3000';
-    res.redirect(`${dashboardUrl}/auth/callback?token=${token}`);
+    const defaultDashboardUrl = process.env.RENDER_EXTERNAL_URL
+      ? 'https://tabmind-ivory.vercel.app'
+      : 'http://localhost:3000';
+    const callback = new URL('/auth/callback', process.env.DASHBOARD_URL || defaultDashboardUrl);
+    callback.searchParams.set('token', token);
+    res.redirect(callback.href);
   }
 );
 

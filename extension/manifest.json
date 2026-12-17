@@ -14,6 +14,7 @@
   "host_permissions": [
     "http://localhost:5000/*",
     "https://api.tabmind.app/*",
+    "https://tabmind.onrender.com/*",
     "<all_urls>"
   ],
   "background": {
@@ -23,7 +24,12 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["src/content/intent-overlay.tsx", "src/content/hover-card.tsx", "src/content/auth-sync.ts"],
+      "js": ["src/content/intent-overlay.tsx", "src/content/hover-card.tsx"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["http://localhost/*", "https://tabmind.app/*", "https://tabmind-ivory.vercel.app/*"],
+      "js": ["src/content/auth-sync.ts"],
       "run_at": "document_idle"
     }
   ],

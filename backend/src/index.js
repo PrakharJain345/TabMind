@@ -11,9 +11,6 @@ const { initSocket } = require('./utils/socket');
 // Load environment variables
 dotenv.config();
 
-// Connect to Database
-connectDB();
-
 const app = express();
 
 // Middleware
@@ -21,12 +18,17 @@ app.use(express.json());
 app.use(morgan('dev'));
 
 // CORS Configuration
+const dashboardOrigins = [
+  'http://localhost:3000',
+  'https://tabmind.app',
+  'https://tabmind-ivory.vercel.app',
+];
+if (process.env.DASHBOARD_URL) {
+  dashboardOrigins.push(new URL(process.env.DASHBOARD_URL).origin);
+}
+
 const corsOptions = {
-  origin: [
-    'http://localhost:3000',
-    'https://tabmind.app',
-    /^chrome-extension:\/\//,
-  ],
+  origin: [...dashboardOrigins, /^chrome-extension:\/\//],
   credentials: true,
   methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
@@ -59,10 +61,7 @@ app.get('/', (req, res) => {
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
-    origin: [
-      'http://localhost:3000',
-      'https://tabmind.app',
-    ],
+    origin: dashboardOrigins,
     credentials: true,
   },
 });
@@ -72,11 +71,13 @@ initSocket(io);
 
 const PORT = process.env.PORT || 5000;
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
+connectDB().then(() => {
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
 
-  // Start weekly digest cron job
-  const weeklyDigestJob = require('./jobs/weeklyDigest.job');
-  weeklyDigestJob.start();
-  console.log('Weekly digest cron job scheduled (every Monday 9am)');
+    // Start weekly digest cron job
+    const weeklyDigestJob = require('./jobs/weeklyDigest.job');
+    weeklyDigestJob.start();
+    console.log('Weekly digest cron job scheduled (every Monday 9am)');
+  });
 });

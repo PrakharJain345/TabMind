@@ -1,14 +1,13 @@
 /**
  * TabMind — Auth Sync Content Script
  * 
- * Injected into all pages. Listens for the JWT sent from the TabMind dashboard
+ * Injected on TabMind dashboards. Listens for the JWT sent from the TabMind dashboard
  * via standard window.postMessage, and forwards it to the extension's background
  * script to save into chrome.storage.local.
  */
 
 window.addEventListener('message', (event) => {
-  // Only accept messages from the same window
-  if (event.source !== window) return;
+  if (event.source !== window || event.origin !== window.location.origin) return;
 
   if (event.data?.type === 'TABMIND_AUTH_SYNC' && event.data?.token) {
     try {
@@ -20,7 +19,7 @@ window.addEventListener('message', (event) => {
 });
 
 // Proactively check localStorage on mount if we're exactly on the dashboard domain
-if (window.location.hostname === 'localhost' || window.location.hostname === 'tabmind.app') {
+if (['http://localhost:3000', 'https://tabmind.app', 'https://tabmind-ivory.vercel.app'].includes(window.location.origin)) {
   try {
     const token = window.localStorage.getItem('token');
     if (token) {

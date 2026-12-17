@@ -2,10 +2,10 @@ import axios from 'axios';
 import type { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 import { getToken } from './storage';
 
-const API_BASE_URL = 'http://localhost:5000/api';
+import { apiBaseUrl } from './endpoints';
 
 const api: AxiosInstance = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: apiBaseUrl,
   timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
